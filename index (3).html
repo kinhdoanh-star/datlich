@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Phòng tiêm chủng Polyvac</title>
+<meta name="description" content="Đặt lịch tiêm, đánh giá dịch vụ và báo phản ứng sau tiêm tại phòng tiêm chủng Polyvac: 135 Lò Đúc và 418 Vĩnh Hưng, Hà Nội.">
+<meta name="theme-color" content="#1F4E79">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Polyvac">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<script>
+/* ===== CẤU HÌNH: dán địa chỉ web app Apps Script (kết thúc bằng /exec) vào giữa hai dấu nháy ===== */
+window.API_URL = 'https://script.google.com/macros/s/AKfycbwGniaqpH44ZfbI-ZS9O2e8-H1w142QqmPWb-eVfeM9Znt8SVB1miTUb5-h2a6lF1XWIQ/exec';
+window.HOTLINE = '0983016907';
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#121416);--card:light-dark(#fff,#1b1e21);--ink:light-dark(#1d2226,#e9ecee);--mute:light-dark(#5f676e,#9aa3aa);--line:light-dark(#e2e0da,#2c3135);--pri:light-dark(#1F4E79,#7fb0dc);--pri-ink:light-dark(#fff,#0e1a25);--acc:#E8672A;--red:light-dark(#b42318,#ff8a7a);--red-bg:light-dark(#fdecea,#3a1714);--ok:light-dark(#1f6f43,#7fd3a2)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{line-height:1.15;margin:0}button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:"Geist Mono",ui-monospace,monospace;white-space:nowrap}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--pri);color:var(--pri-ink);padding:calc(20px + env(safe-area-inset-top)) 0 0}
+header h1{font-size:28px;font-weight:700}
+header p{margin:6px 0 0;opacity:.88;font-size:15px}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:var(--pri-ink);opacity:.75;padding:12px 14px;min-height:44px;border-radius:10px 10px 0 0;cursor:pointer;font-weight:600}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+nav button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.bar{font-size:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.bar.warn{background:light-dark(#fff4ec,#2e1d13);color:light-dark(#7a3510,#f3b892)}
+.bar.install{background:var(--card)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;justify-content:space-between}
+
+main{padding:24px 0 48px}
+section h2{font-size:24px;font-weight:700;margin-bottom:4px}
+.lead{color:var(--mute);margin:0 0 20px}
+form{display:grid;gap:18px}
+label,.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.hint{font-weight:400;color:var(--mute);font-size:14px}
+input[type=text],input[type=tel],input[type=date],select,textarea{width:100%;font-size:16px;padding:11px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:90px;resize:vertical}
+input[type=file]{font-size:15px;max-width:100%}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.pick label{margin:0;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;font-weight:400;position:relative}
+.pick label b{display:block;font-weight:600}
+.pick input{position:absolute;opacity:0}
+.pick label:has(input:checked){border-color:var(--pri);box-shadow:inset 0 0 0 1px var(--pri)}
+.pick label:has(input:focus-visible){outline:2px solid var(--pri)}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slots button{min-height:44px;min-width:72px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;font-family:"Geist Mono",monospace}
+.slots button[aria-pressed=true]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.slots button:disabled{opacity:.35;cursor:default}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--pri)}
+.btn{min-height:48px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;padding:12px 20px;cursor:pointer;font-size:16px;justify-self:start}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.small{min-height:40px;padding:8px 14px;font-size:15px}
+.err{color:var(--red);font-size:15px}
+.note{font-size:14px;color:var(--mute)}
+.done{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.done h3{font-size:20px;margin-bottom:8px;color:var(--ok)}
+.done p{margin:6px 0}
+a{color:var(--pri)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Phòng tiêm chủng Polyvac</h1>
+    <p>Cơ sở 135 Lò Đúc · Cơ sở 418 Vĩnh Hưng</p>
+    <p style="margin-top:2px">Số điện thoại: <span class="mono">02436463585</span> · Hotline: <span class="mono">0983016907</span></p>
+    <nav role="tablist">
+      <button role="tab" data-t="dat-lich" aria-selected="true">Đặt lịch</button>
+      <button role="tab" data-t="danh-gia">Đánh giá</button>
+      <button role="tab" data-t="phan-ung">Báo phản ứng</button>
+    </nav>
+  </div>
+</header>
+<div class="bar warn" id="offline" hidden><div class="wrap"><span>Chưa kết nối được tới hệ thống. Anh/chị kiểm tra mạng, hoặc gọi hotline <span class="mono">0983016907</span>.</span></div></div>
+<div class="bar install" id="install" hidden><div class="wrap"><span id="installText">Cài trang này lên điện thoại để mở nhanh lần sau.</span><button class="btn small" id="installBtn" type="button">Cài ứng dụng</button></div></div>
+
+<main class="wrap">
+
+<!-- ĐẶT LỊCH -->
+<section id="dat-lich">
+  <h2>Đặt lịch tiêm</h2>
+  <p class="lead">Chọn cơ sở, ngày và giờ. Phòng tiêm sẽ gọi xác nhận trước buổi tiêm.</p>
+  <form id="fBook" novalidate>
+    <div>
+      <span class="lbl">Cơ sở</span>
+      <div class="pick">
+        <label><input type="radio" name="bCs" value="LD" checked><b>135 Lò Đúc</b><span class="hint">Tổng đài <span class="mono">02436463585</span> – bấm 201</span></label>
+        <label><input type="radio" name="bCs" value="VH"><b>418 Vĩnh Hưng</b><span class="hint">Tổng đài <span class="mono">02436463585</span> – bấm 101</span></label>
+      </div>
+    </div>
+    <div>
+      <label for="bDate">Ngày tiêm <span class="hint" id="bRange">· trong 30 ngày tới</span></label>
+      <input type="date" id="bDate">
+      <div class="err" id="bDateErr" hidden></div>
+    </div>
+    <div>
+      <span class="lbl">Giờ</span>
+      <div class="slots" id="bSlots"><span class="hint">Chọn ngày để xem giờ.</span></div>
+    </div>
+    <div class="two">
+      <div><label for="bName">Họ tên người được tiêm</label><input type="text" id="bName" autocomplete="name" maxlength="100"></div>
+      <div><label for="bDob">Ngày sinh</label><input type="date" id="bDob"></div>
+    </div>
+    <div class="two">
+      <div><label for="bPhone">Số điện thoại liên hệ</label><input type="tel" id="bPhone" inputmode="tel" autocomplete="tel" maxlength="15"></div>
+      <div><label for="bVx">Vắc xin muốn tiêm</label><select id="bVx"><option value="">Chưa biết, cần tư vấn</option></select></div>
+    </div>
+    <div><label for="bNote">Ghi chú <span class="hint">· không bắt buộc</span></label><textarea id="bNote" maxlength="500" placeholder="Ví dụ: tiêm mũi nhắc, muốn được tư vấn thêm"></textarea></div>
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <label class="check"><input type="checkbox" id="bOk"> <span>Tôi đồng ý để Polyvac dùng thông tin trên chỉ để sắp lịch và gọi xác nhận buổi tiêm (<a href="chinh-sach.html">chính sách sử dụng thông tin</a>).</span></label>
+    <div class="err" id="bErr" hidden></div>
+    <button class="btn" type="submit">Gửi đặt lịch</button>
+  </form>
+  <div class="done" id="bDone" hidden></div>
+</section>
+
+<!-- ĐÁNH GIÁ -->
+<style>
+.rate{display:grid;gap:12px}
+.rrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stars{display:flex;gap:2px}
+.stars button{width:44px;height:44px;border:0;background:none;cursor:pointer;padding:0;color:var(--line)}
+.stars button.on{color:var(--acc)}
+.stars svg{width:28px;height:28px;fill:currentColor}
+</style>
+<section id="danh-gia" hidden>
+  <h2>Đánh giá buổi tiêm</h2>
+  <p class="lead">Góp ý của anh/chị giúp phòng tiêm phục vụ tốt hơn. Đánh giá được đọc nội bộ, không đăng công khai.</p>
+  <form id="fRate" novalidate>
+    <div class="two">
+      <div><label for="rCs">Cơ sở đã tiêm</label><select id="rCs"><option value="LD">135 Lò Đúc</option><option value="VH">418 Vĩnh Hưng</option></select></div>
+      <div><label for="rDate">Ngày tiêm</label><input type="date" id="rDate"></div>
+    </div>
+    <div>
+      <span class="lbl">Chấm điểm <span class="hint">· 1 sao là chưa hài lòng, 5 sao là rất hài lòng</span></span>
+      <div class="rate" id="rStars"></div>
+    </div>
+    <div><label for="rText">Nhận xét thêm <span class="hint">· không bắt buộc</span></label><textarea id="rText" maxlength="1000" placeholder="Điều anh/chị thấy tốt hoặc cần cải thiện"></textarea></div>
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <div class="err" id="rErr" hidden></div>
+    <button class="btn" type="submit">Gửi đánh giá</button>
+  </form>
+  <div class="done" id="rDone" hidden></div>
+</section>
+
+<!-- BÁO PHẢN ỨNG -->
+<style>
+.sos{background:var(--red-bg);border:2px solid var(--red);border-radius:14px;padding:16px 18px;margin-bottom:22px}
+.sos h3{color:var(--red);font-size:19px;margin-bottom:6px}
+.sos p{margin:4px 0 12px}
+.calm{background:light-dark(#eaf6ee,#14261b);border:1px solid light-dark(#b9dcc5,#2d5a3e);border-radius:14px;padding:14px 18px;margin-bottom:22px}
+.calm p{margin:0 0 12px}
+.calls{display:flex;flex-wrap:wrap;gap:10px}
+.call{display:inline-flex;flex-direction:column;justify-content:center;min-height:52px;padding:8px 16px;border-radius:12px;text-decoration:none;font-weight:700;background:var(--red);color:#fff}
+.call.green{background:light-dark(#1f7a46,#2f9a5c)}
+.call small{font-weight:400;font-family:"Geist Mono",monospace;font-size:13px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;background:var(--card)}
+legend{font-weight:600;padding:0 6px;font-size:15px}
+fieldset.severe{border-color:var(--red)}
+fieldset.severe legend{color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:4px 14px}
+.cols .check{padding:7px 0}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(520px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .in{padding:22px;border-top:8px solid var(--red)}
+dialog h3{color:var(--red);font-size:22px;margin-bottom:8px}
+</style>
+<section id="phan-ung" hidden>
+  <h2>Báo phản ứng sau tiêm</h2>
+  <p class="lead">Báo cho phòng tiêm các dấu hiệu sau khi tiêm. Phòng tiêm sẽ gọi lại để hỗ trợ, tư vấn sớm nhất.</p>
+  <div class="sos" role="alert">
+    <h3>Nếu có các dấu hiệu nặng: gọi cấp cứu 115 ngay hoặc đến Trung tâm Y tế gần nhất, đừng chờ điền mẫu</h3>
+    <p>Khó thở, thở rít; tím tái; co giật; sốt cao không hạ; li bì, khó đánh thức; nổi mẩn khắp người; sưng phù mặt, môi.</p>
+    <div class="calls"><a class="call" href="tel:115">Gọi 115<small>Cấp cứu</small></a></div>
+  </div>
+  <div class="calm">
+    <p>Với phản ứng thông thường (sưng đau chỗ tiêm, sốt nhẹ, quấy khóc...), anh/chị điền mẫu dưới đây hoặc gọi hotline phòng tiêm <span class="mono">0983 016 907</span>.</p>
+    <div class="calls"><a class="call green" href="tel:0983016907">Gọi hotline<small>0983 016 907</small></a></div>
+  </div>
+  <form id="fRx" novalidate>
+    <div class="two">
+      <div><label for="xName">Họ tên người được tiêm</label><input type="text" id="xName" maxlength="100"></div>
+      <div><label for="xDob">Ngày sinh</label><input type="date" id="xDob"></div>
+    </div>
+    <div class="two">
+      <div><label for="xCs">Cơ sở đã tiêm</label><select id="xCs"><option value="LD">135 Lò Đúc</option><option value="VH">418 Vĩnh Hưng</option></select></div>
+      <div><label for="xDate">Ngày tiêm</label><input type="date" id="xDate"></div>
+    </div>
+    <div class="two">
+      <div><label for="xVx">Vắc xin đã tiêm</label><select id="xVx"><option value="">Không nhớ</option></select></div>
+      <div><label for="xWhen">Dấu hiệu xuất hiện sau tiêm</label><select id="xWhen"><option>Trong vòng 30 phút</option><option>Trong vài giờ</option><option>Trong ngày đầu</option><option>Từ ngày thứ 2 trở đi</option></select></div>
+    </div>
+    <fieldset class="severe"><legend>Dấu hiệu nặng</legend><div class="cols" id="xSevere"></div></fieldset>
+    <fieldset><legend>Dấu hiệu khác</legend><div class="cols" id="xMild"></div></fieldset>
+    <div><label for="xDesc">Mô tả thêm</label><textarea id="xDesc" maxlength="1500" placeholder="Ví dụ: sưng đỏ chỗ tiêm khoảng bằng đồng xu, bé quấy hơn mọi ngày"></textarea></div>
+    <div><label for="xPhoto">Ảnh chụp <span class="hint">· không bắt buộc</span></label><input type="file" id="xPhoto" accept="image/*"></div>
+    <div><label for="xPhone">Số điện thoại để phòng tiêm gọi lại</label><input type="tel" id="xPhone" inputmode="tel" maxlength="15"></div>
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <label class="check"><input type="checkbox" id="xOk"> <span>Tôi đồng ý để nhân viên phòng tiêm Polyvac dùng thông tin sức khỏe trên chỉ để tư vấn, theo dõi phản ứng sau tiêm và báo cáo theo quy định chuyên môn (<a href="chinh-sach.html">chính sách sử dụng thông tin</a>).</span></label>
+    <div class="err" id="xErr" hidden></div>
+    <button class="btn" type="submit">Gửi cho phòng tiêm</button>
+  </form>
+  <div class="done" id="xDone" hidden></div>
+  <dialog id="dSos"><div class="in">
+    <h3>Đây là dấu hiệu cần cấp cứu</h3>
+    <p>Hãy gọi cấp cứu 115 ngay hoặc đưa người được tiêm đến Trung tâm Y tế gần nhất, đừng chờ điền mẫu.</p>
+    <div class="calls" style="margin:14px 0"><a class="call" href="tel:115">Gọi 115<small>Cấp cứu</small></a></div>
+    <p class="hint">Mẫu khai vẫn được giữ nguyên, anh/chị có thể gửi sau khi đã gọi.</p>
+    <button class="btn sec" id="dClose" type="button">Đã hiểu</button>
+  </div></dialog>
+</section>
+</main>
+
+<script>
+{
+const API = window.API_URL;
+const CS = {LD:'135 Lò Đúc', VH:'418 Vĩnh Hưng'};
+const CRIT = ['Thời gian chờ','Thái độ nhân viên','Tư vấn trước và sau tiêm','Vệ sinh, cơ sở vật chất'];
+const SEV = ['Khó thở, thở rít','Tím tái môi hoặc đầu chi','Co giật','Sốt cao không hạ','Li bì, khó đánh thức','Nổi mẩn khắp người','Sưng phù mặt, môi','Khóc thét kéo dài không dỗ được'];
+const MILD = ['Sưng, đỏ, đau chỗ tiêm','Sốt','Quấy khóc','Mệt, chán ăn','Nổi mẩn ở chỗ tiêm','Nôn hoặc tiêu chảy','Khác (ghi ở mô tả)'];
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>';
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const vn = s => { if (!s) return ''; const [y,m,d] = s.split('-'); return `${d}/${m}/${y}`; };
+const addDays = (iso, n) => { const [y,m,d] = iso.split('-').map(Number); return isoOf(new Date(y, m-1, d+n)); };
+const phoneOk = p => /^0\d{9}$/.test(p.replace(/[\s.\-()]/g, ''));
+
+let CFG = {today: isoOf(new Date()), maxDays: 30, closed: {}, slots: [], vaccines: []};
+let slot = '', stars = {};
+
+/* ---------- Thẻ ---------- */
+const tabs = [...document.querySelectorAll('nav button')];
+function show(t) {
+  if (!document.getElementById(t)) t = 'dat-lich';
+  tabs.forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  document.querySelectorAll('main>section').forEach(s => s.hidden = s.id !== t);
+}
+tabs.forEach(b => b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.t); show(b.dataset.t); });
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+/* ---------- Gửi tới Apps Script ---------- */
+async function api(type, data, hp) {
+  if (!/^https:\/\/script\.google\.com\//.test(API)) throw new Error('Trang chưa được nối với hệ thống (thiếu địa chỉ web app).');
+  const res = await fetch(API, {method: 'POST', body: JSON.stringify({type, data, website: hp})});
+  if (!res.ok) throw new Error('Máy chủ không phản hồi.');
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || 'Không gửi được.');
+  return j;
+}
+async function loadConfig() {
+  try {
+    if (!/^https:\/\/script\.google\.com\//.test(API)) throw 0;
+    const res = await fetch(API + '?action=config');
+    const j = await res.json();
+    if (!j.ok) throw 0;
+    CFG = j;
+    $('offline').hidden = true;
+  } catch (e) { $('offline').hidden = false; }
+  const opts = CFG.vaccines.map(v => `<option>${esc(v)}</option>`).join('');
+  $('bVx').innerHTML = '<option value="">Chưa biết, cần tư vấn</option>' + opts;
+  $('xVx').innerHTML = '<option value="">Không nhớ</option>' + opts;
+  $('bDate').min = CFG.today; $('bDate').max = addDays(CFG.today, CFG.maxDays);
+  $('bRange').textContent = `· trong ${CFG.maxDays} ngày tới`;
+  $('rDate').max = $('xDate').max = $('bDob').max = $('xDob').max = CFG.today;
+  checkDate();
+}
+async function busy(form, fn) {
+  const b = form.querySelector('button[type=submit]'), t = b.textContent;
+  b.disabled = true; b.textContent = 'Đang gửi...';
+  try { await fn(); } finally { b.disabled = false; b.textContent = t; }
+}
+const hp = form => form.querySelector('.hp')?.value || '';
+const fail = (id, e) => { $(id).innerHTML = esc(e.message || e) + ` Nếu cần gấp, gọi hotline <span class="mono">0983016907</span>.`; $(id).hidden = false; };
+
+/* ---------- Đặt lịch ---------- */
+// Khung giờ theo mùa: CFG.slots = {he:[...], dong:[...], summerMonths:[4..9]} (bản cũ: một danh sách chung)
+const summer = d => (CFG.slots.summerMonths || [4,5,6,7,8,9]).includes(+d.slice(5, 7));
+const slotsFor = d => Array.isArray(CFG.slots) ? CFG.slots : (summer(d) ? CFG.slots.he : CFG.slots.dong) || [];
+function renderSlots() {
+  const d = $('bDate').value, now = new Date();
+  if (!d || !$('bDateErr').hidden) { $('bSlots').innerHTML = '<span class="hint">Chọn ngày để xem giờ.</span>'; return; }
+  const list = slotsFor(d);
+  if (!list.length) { $('bSlots').innerHTML = '<span class="hint">Chưa tải được khung giờ.</span>'; return; }
+  $('bSlots').innerHTML = `<p class="hint" style="width:100%;margin:0 0 2px">Khung giờ ${summer(d) ? 'mùa hè' : 'mùa đông'}, mỗi khung 30 phút. Vui lòng đến trước giờ hẹn khoảng 10 phút.</p>` + list.map(t => {
+    const past = d === isoOf(now) && new Date(`${d}T${t}`) < now;
+    return `<button type="button" data-s="${esc(t)}" aria-pressed="${slot === t}" ${past ? 'disabled' : ''}>${esc(t)}</button>`;
+  }).join('');
+}
+$('bSlots').onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; slot = b.dataset.s; renderSlots(); };
+function checkDate() {
+  const d = $('bDate').value; let m = '';
+  if (d && CFG.closed[d]) m = `Phòng tiêm nghỉ ngày ${vn(d)} (${CFG.closed[d]}). Anh/chị chọn ngày khác giúp.`;
+  else if (d && (d < $('bDate').min || d > $('bDate').max)) m = `Chỉ đặt được từ ${vn($('bDate').min)} đến ${vn($('bDate').max)}.`;
+  $('bDateErr').textContent = m; $('bDateErr').hidden = !m;
+  if (m || (d && !slotsFor(d).includes(slot))) slot = '';
+  renderSlots();
+}
+$('bDate').onchange = checkDate;
+$('fBook').onsubmit = ev => { ev.preventDefault(); const form = ev.target;
+  const f = {cs: form.querySelector('[name=bCs]:checked').value, date: $('bDate').value, slot, name: $('bName').value.trim(), dob: $('bDob').value,
+    phone: $('bPhone').value.trim(), vx: $('bVx').value, note: $('bNote').value.trim(), consent: $('bOk').checked};
+  const miss = [];
+  if (!f.date || !$('bDateErr').hidden) miss.push('ngày tiêm hợp lệ'); if (!f.slot) miss.push('giờ'); if (!f.name) miss.push('họ tên');
+  if (!phoneOk(f.phone)) miss.push('số điện thoại 10 số'); if (!f.consent) miss.push('đồng ý cho dùng thông tin');
+  if (miss.length) { $('bErr').textContent = 'Còn thiếu: ' + miss.join(', ') + '.'; $('bErr').hidden = false; return; }
+  $('bErr').hidden = true;
+  busy(form, async () => {
+    try {
+      const r = await api('booking', f, hp(form));
+      $('bDone').innerHTML = `<h3>Đã nhận lịch hẹn</h3><p>Mã lịch hẹn: <b class="mono">${esc(r.code)}</b></p><p>${esc(f.name)} · ${esc(CS[f.cs])} · ${esc(f.slot)} ngày ${vn(f.date)}</p><p class="hint">Phòng tiêm sẽ gọi số ${esc(f.phone)} để xác nhận. Cần đổi lịch, gọi hotline 0983016907.</p><button class="btn sec" type="button" data-again="fBook">Đặt lịch khác</button>`;
+      form.hidden = true; $('bDone').hidden = false; form.reset(); slot = ''; checkDate(); scrollTo(0, 0);
+    } catch (e) { fail('bErr', e); }
+  });
+};
+
+/* ---------- Đánh giá ---------- */
+function renderStars() {
+  $('rStars').innerHTML = CRIT.map((c, i) => `<div class="rrow"><span>${c}</span><div class="stars" role="radiogroup" aria-label="${c}">${[1,2,3,4,5].map(n => `<button type="button" role="radio" aria-checked="${stars[i] === n}" aria-label="${n} sao" data-c="${i}" data-n="${n}" class="${(stars[i] || 0) >= n ? 'on' : ''}">${STAR}</button>`).join('')}</div></div>`).join('');
+}
+$('rStars').onclick = e => { const b = e.target.closest('button'); if (!b) return; stars[b.dataset.c] = +b.dataset.n; renderStars(); };
+$('fRate').onsubmit = ev => { ev.preventDefault(); const form = ev.target;
+  if (CRIT.some((_, i) => !stars[i])) { $('rErr').textContent = 'Anh/chị chấm đủ 4 tiêu chí giúp.'; $('rErr').hidden = false; return; }
+  $('rErr').hidden = true;
+  const f = {cs: $('rCs').value, date: $('rDate').value, stars: CRIT.map((_, i) => stars[i]), text: $('rText').value.trim()};
+  busy(form, async () => {
+    try {
+      await api('review', f, hp(form));
+      $('rDone').innerHTML = `<h3>Cảm ơn anh/chị đã góp ý</h3><p>Đánh giá đã được chuyển tới cơ sở ${esc(CS[f.cs])}.</p><button class="btn sec" type="button" data-again="fRate">Gửi đánh giá khác</button>`;
+      form.hidden = true; $('rDone').hidden = false; form.reset(); stars = {}; renderStars(); scrollTo(0, 0);
+    } catch (e) { fail('rErr', e); }
+  });
+};
+
+/* ---------- Báo phản ứng ---------- */
+const box = (l, i, p) => `<label class="check"><input type="checkbox" id="${p}${i}" data-v="${esc(l)}"> ${l}</label>`;
+$('xSevere').innerHTML = SEV.map((l, i) => box(l, i, 'xs')).join('');
+$('xMild').innerHTML = MILD.map((l, i) => box(l, i, 'xm')).join('');
+const dlg = $('dSos');
+$('xSevere').onchange = e => { if (e.target.checked) { try { dlg.showModal(); } catch (_) { dlg.setAttribute('open', ''); } } };
+$('dClose').onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute('open');
+
+function shrink(file) {   // thu nhỏ ảnh còn cạnh dài 1280px, JPEG, để gửi nhanh
+  return new Promise((ok, no) => {
+    if (!file) return ok('');
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.8)); };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error('Không đọc được ảnh, anh/chị chọn ảnh khác hoặc bỏ ảnh.')); };
+    img.src = url;
+  });
+}
+$('fRx').onsubmit = ev => { ev.preventDefault(); const form = ev.target;
+  const pick = id => [...$(id).querySelectorAll('input:checked')].map(i => i.dataset.v);
+  const f = {name: $('xName').value.trim(), dob: $('xDob').value, cs: $('xCs').value, date: $('xDate').value, vx: $('xVx').value, when: $('xWhen').value,
+    sev: pick('xSevere'), mild: pick('xMild'), desc: $('xDesc').value.trim(), phone: $('xPhone').value.trim(), consent: $('xOk').checked};
+  const miss = [];
+  if (!f.name) miss.push('họ tên'); if (!f.date) miss.push('ngày tiêm'); if (!f.sev.length && !f.mild.length && !f.desc) miss.push('ít nhất một dấu hiệu hoặc mô tả');
+  if (!phoneOk(f.phone)) miss.push('số điện thoại 10 số'); if (!f.consent) miss.push('đồng ý cho dùng thông tin');
+  if (miss.length) { $('xErr').textContent = 'Còn thiếu: ' + miss.join(', ') + '.'; $('xErr').hidden = false; return; }
+  $('xErr').hidden = true;
+  busy(form, async () => {
+    try {
+      f.photo = await shrink($('xPhoto').files[0]);
+      const r = await api('reaction', f, hp(form));
+      $('xDone').innerHTML = (f.sev.length ? `<div class="sos" style="margin-bottom:14px"><h3>Có dấu hiệu nặng</h3><p>Nếu chưa gọi, hãy gọi cấp cứu 115 ngay hoặc đến Trung tâm Y tế gần nhất. Ca này được đánh dấu ưu tiên cho người trực.</p><div class="calls"><a class="call" href="tel:115">Gọi 115<small>Cấp cứu</small></a></div></div>` : '') +
+        `<h3>Phòng tiêm đã nhận thông tin</h3><p>Mã ca: <b class="mono">${esc(r.code)}</b></p><p>Phòng tiêm sẽ gọi lại số ${esc(f.phone)} sớm nhất có thể.${f.sev.length ? '' : ' Ngoài giờ làm việc, với phản ứng thông thường, vui lòng gọi hotline 0983016907.'}</p><button class="btn sec" type="button" data-again="fRx">Gửi báo cáo khác</button>`;
+      form.hidden = true; $('xDone').hidden = false; form.reset(); scrollTo(0, 0);
+    } catch (e) { fail('xErr', e); }
+  });
+};
+
+document.addEventListener('click', e => { const a = e.target.closest('[data-again]'); if (!a) return; const f = $(a.dataset.again); f.hidden = false; a.closest('.done').hidden = true; f.scrollIntoView({block: 'start'}); });
+
+/* ---------- Cài lên điện thoại ---------- */
+let deferred = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone) $('install').hidden = false; });
+$('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('install').hidden = true; };
+if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+  $('installText').textContent = 'Cài lên iPhone: bấm nút Chia sẻ của Safari, chọn "Thêm vào MH chính".';
+  $('installBtn').hidden = true; $('install').hidden = false;
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---------- Khởi động ---------- */
+const q = new URLSearchParams(location.search);
+if (CS[q.get('cs')]) {   // link/QR riêng từng cơ sở: ?cs=LD hoặc ?cs=VH
+  const c = q.get('cs');
+  document.querySelector(`[name=bCs][value=${c}]`).checked = true; $('rCs').value = c; $('xCs').value = c;
+}
+renderStars();
+show(location.hash.slice(1) || 'dat-lich');
+loadConfig();
+}
+</script>
+</body>
+</html>
