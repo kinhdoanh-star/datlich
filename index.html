@@ -63,6 +63,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .slots button:disabled{opacity:.35;cursor:default}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
 .check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--pri)}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn{min-height:48px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;padding:12px 20px;cursor:pointer;font-size:16px;justify-self:start}
 .btn:disabled{opacity:.6;cursor:wait}
 .btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
@@ -261,8 +262,12 @@ addEventListener('hashchange', () => show(location.hash.slice(1)));
 /* ---------- Gửi tới Apps Script ---------- */
 async function api(type, data, hp) {
   if (!/^https:\/\/script\.google\.com\//.test(API)) throw new Error('Trang chưa được nối với hệ thống (thiếu địa chỉ web app).');
-  const res = await fetch(API, {method: 'POST', body: JSON.stringify({type, data, website: hp})});
-  if (!res.ok) throw new Error('Máy chủ không phản hồi.');
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
+  let res;
+  try { res = await fetch(API, {method: 'POST', body: JSON.stringify({type, data, website: hp}), signal: ctl.signal}); }
+  catch (e) { throw new Error(e.name === 'AbortError' ? 'Mạng chậm, chưa nhận được xác nhận từ hệ thống. Thông tin anh/chị nhập vẫn còn, bấm gửi lại sau ít phút.' : 'Chưa gửi được, có thể do mất mạng. Thông tin anh/chị nhập vẫn còn, kiểm tra mạng rồi bấm gửi lại.'); }
+  finally { clearTimeout(tm); }
+  if (!res.ok) throw new Error('Máy chủ không phản hồi. Thông tin anh/chị nhập vẫn còn, bấm gửi lại sau ít phút.');
   const j = await res.json();
   if (!j.ok) throw new Error(j.error || 'Không gửi được.');
   return j;
@@ -290,7 +295,41 @@ async function busy(form, fn) {
   try { await fn(); } finally { b.disabled = false; b.textContent = t; }
 }
 const hp = form => form.querySelector('.hp')?.value || '';
-const fail = (id, e) => { $(id).innerHTML = esc(e.message || e) + ` Nếu cần gấp, gọi hotline <span class="mono">0983016907</span>.`; $(id).hidden = false; };
+const fail = (id, e) => {
+  $(id).innerHTML = id === 'xErr'
+    ? `<div class="sos" style="margin:0"><h3>Chưa gửi được báo cáo</h3><p>${esc(e.message || e)} Phòng tiêm CHƯA nhận được thông tin này. Nếu cần tư vấn ngay, anh/chị gọi điện:</p><div class="calls"><a class="call green" href="tel:0983016907">Gọi hotline<small>0983 016 907</small></a><a class="call" href="tel:115">Gọi 115<small>Cấp cứu</small></a></div></div>`
+    : esc(e.message || e) + ` Nếu cần gấp, gọi hotline <span class="mono">0983016907</span>.`;
+  $(id).hidden = false; $(id).scrollIntoView({behavior: 'smooth', block: 'center'});
+};
+/* Giờ làm việc theo mùa (giờ Việt Nam): hè 01/04–30/09 7:30–11:00, 13:30–17:00; đông 01/10–31/03 8:00–11:30, 13:30–17:00 */
+const vnNow = () => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).formatToParts(new Date()).map(x => [x.type, x.value])); return {d: `${p.year}-${p.month}-${p.day}`, m: +p.hour * 60 + +p.minute}; };
+const shifts = d => [4,5,6,7,8,9].includes(+d.slice(5, 7)) ? [[450, 660], [810, 1020]] : [[480, 690], [810, 1020]];
+const hm = m => `${Math.floor(m / 60)}:${pad(m % 60)}`;
+function callbackText(phone) {
+  const n = vnNow(), closed = d => !!(CFG.closed && CFG.closed[d]);
+  if (!closed(n.d) && shifts(n.d).some(([a, b]) => n.m >= a && n.m < b))
+    return `Bác sĩ hoặc điều dưỡng phòng tiêm sẽ gọi lại số ${esc(phone)} <b>trong vòng 30 phút</b>. Anh/chị để ý điện thoại giúp.`;
+  let d = n.d, from = null;
+  for (let i = 0; i < 15 && from === null; i++, d = addDays(d, 1)) {
+    if (closed(d)) continue;
+    const s = shifts(d).find(([a]) => i > 0 || a > n.m);
+    if (s) from = s[0];
+  }
+  d = addDays(d, -1);
+  const when = from === null ? 'khi phòng tiêm mở cửa trở lại' : `lúc ${hm(from)} ${d === n.d ? 'hôm nay' : d === addDays(n.d, 1) ? 'ngày mai (' + vn(d).slice(0, 5) + ')' : 'ngày ' + vn(d)}`;
+  return `Hiện đang ngoài giờ làm việc của phòng tiêm. Phòng tiêm sẽ gọi lại số ${esc(phone)} <b>trong vòng 30 phút sau khi mở cửa ${when}</b>.`;
+}
+/* Tệp lịch (.ics) để khách thêm lịch hẹn vào điện thoại */
+function icsFile(f, code) {
+  const [h, m] = f.slot.split(':').map(Number), t = (hh, mm) => f.date.replace(/-/g, '') + 'T' + pad(hh) + pad(mm) + '00';
+  const e = h * 60 + m + 30, txt = s => String(s).replace(/[\\,;]/g, x => '\\' + x);
+  const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Polyvac//Dat lich//VI', 'BEGIN:VEVENT', `UID:${code || Date.now()}@polyvac-datlich`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, `DTSTART;TZID=Asia/Ho_Chi_Minh:${t(h, m)}`, `DTEND;TZID=Asia/Ho_Chi_Minh:${t(Math.floor(e / 60), e % 60)}`,
+    `SUMMARY:${txt('Lịch tiêm – Phòng tiêm Polyvac ' + CS[f.cs])}`, `LOCATION:${txt('Phòng tiêm Polyvac ' + CS[f.cs])}`,
+    `DESCRIPTION:${txt('Mã lịch hẹn ' + (code || '') + '. Mang sổ tiêm chủng (nếu có), đến trước giờ hẹn khoảng 10 phút. Hotline 0983016907.')}`,
+    'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Nhắc lịch tiêm', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  return URL.createObjectURL(new Blob([body.join('\r\n')], {type: 'text/calendar;charset=utf-8'}));
+}
 
 /* ---------- Đặt lịch ---------- */
 // Khung giờ theo mùa: CFG.slots = {he:[...], dong:[...], summerMonths:[4..9]} (bản cũ: một danh sách chung)
@@ -327,7 +366,7 @@ $('fBook').onsubmit = ev => { ev.preventDefault(); const form = ev.target;
   busy(form, async () => {
     try {
       const r = await api('booking', f, hp(form));
-      $('bDone').innerHTML = `<h3>Đã nhận lịch hẹn</h3><p>Mã lịch hẹn: <b class="mono">${esc(r.code)}</b></p><p>${esc(f.name)} · ${esc(CS[f.cs])} · ${esc(f.slot)} ngày ${vn(f.date)}</p><p class="hint">Phòng tiêm sẽ gọi số ${esc(f.phone)} để xác nhận. Cần đổi lịch, gọi hotline 0983016907.</p><button class="btn sec" type="button" data-again="fBook">Đặt lịch khác</button>`;
+      $('bDone').innerHTML = `<h3>Đã gửi yêu cầu đặt lịch</h3><p>Mã lịch hẹn: <b class="mono">${esc(r.code)}</b></p><p>${esc(f.name)} · ${esc(CS[f.cs])} · ${esc(f.slot)} ngày ${vn(f.date)}</p><p>Phòng tiêm sẽ gọi số ${esc(f.phone)} để xác nhận lịch hẹn. Cần đổi hoặc hủy lịch, gọi hotline <a href="tel:0983016907" class="mono">0983 016 907</a> và đọc mã lịch hẹn.</p><p class="hint">Anh/chị chụp màn hình này để lưu mã. Nhớ mang sổ tiêm chủng (nếu có) và đến trước giờ hẹn khoảng 10 phút.</p><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px"><a class="btn" href="${icsFile(f, r.code)}" download="lich-tiem-polyvac.ics">Thêm vào lịch điện thoại</a><button class="btn sec" type="button" data-again="fBook">Đặt lịch khác</button></div>`;
       form.hidden = true; $('bDone').hidden = false; form.reset(); slot = ''; checkDate(); scrollTo(0, 0);
     } catch (e) { fail('bErr', e); }
   });
@@ -345,7 +384,7 @@ $('fRate').onsubmit = ev => { ev.preventDefault(); const form = ev.target;
   busy(form, async () => {
     try {
       await api('review', f, hp(form));
-      $('rDone').innerHTML = `<h3>Cảm ơn anh/chị đã góp ý</h3><p>Đánh giá đã được chuyển tới cơ sở ${esc(CS[f.cs])}.</p><button class="btn sec" type="button" data-again="fRate">Gửi đánh giá khác</button>`;
+      $('rDone').innerHTML = `<h3>Đã gửi đánh giá. Cảm ơn anh/chị đã góp ý</h3><p>Đánh giá đã được chuyển tới cơ sở ${esc(CS[f.cs])} và được dùng để cải thiện chất lượng dịch vụ.</p><p class="hint">Nếu anh/chị cần phòng tiêm liên hệ lại về góp ý này, vui lòng gọi hotline <a href="tel:0983016907" class="mono">0983 016 907</a>.</p><button class="btn sec" type="button" data-again="fRate">Gửi đánh giá khác</button>`;
       form.hidden = true; $('rDone').hidden = false; form.reset(); stars = {}; renderStars(); scrollTo(0, 0);
     } catch (e) { fail('rErr', e); }
   });
@@ -384,8 +423,10 @@ $('fRx').onsubmit = ev => { ev.preventDefault(); const form = ev.target;
       f.photo = await shrink($('xPhoto').files[0]);
       const r = await api('reaction', f, hp(form));
       $('xDone').innerHTML = (f.sev.length ? `<div class="sos" style="margin-bottom:14px"><h3>Có dấu hiệu nặng</h3><p>Nếu chưa gọi, hãy gọi cấp cứu 115 ngay hoặc đến Trung tâm Y tế gần nhất. Ca này được đánh dấu ưu tiên cho người trực.</p><div class="calls"><a class="call" href="tel:115">Gọi 115<small>Cấp cứu</small></a></div></div>` : '') +
-        `<h3>Phòng tiêm đã nhận thông tin</h3><p>Mã ca: <b class="mono">${esc(r.code)}</b></p><p>Phòng tiêm sẽ gọi lại số ${esc(f.phone)} sớm nhất có thể.${f.sev.length ? '' : ' Ngoài giờ làm việc, với phản ứng thông thường, vui lòng gọi hotline 0983016907.'}</p><button class="btn sec" type="button" data-again="fRx">Gửi báo cáo khác</button>`;
-      form.hidden = true; $('xDone').hidden = false; form.reset(); scrollTo(0, 0);
+        `<h3>Phòng tiêm đã nhận báo cáo</h3><p>Mã ca: <b class="mono">${esc(r.code)}</b> · nhận lúc ${hm(vnNow().m)} ngày ${vn(vnNow().d)}</p><p>${callbackText(f.phone)}</p><p>Khi gọi hotline, anh/chị đọc mã ca để phòng tiêm tra cứu nhanh.</p>` +
+        (f.sev.length ? '' : `<div class="sos" style="margin:14px 0"><p style="margin-top:0"><b>Trong lúc chờ, nếu xuất hiện dấu hiệu nặng</b> (khó thở, tím tái, co giật, sốt cao không hạ, li bì, nổi mẩn khắp người, sưng phù mặt môi): gọi cấp cứu 115 ngay hoặc đến Trung tâm Y tế gần nhất, đừng chờ phòng tiêm gọi lại.</p><div class="calls"><a class="call" href="tel:115">Gọi 115<small>Cấp cứu</small></a></div></div>`) +
+        `<button class="btn sec" type="button" data-again="fRx">Gửi báo cáo khác</button>`;
+      form.hidden = true; $('xDone').hidden = false; form.reset(); $('xDone').scrollIntoView({block: 'start'});
     } catch (e) { fail('xErr', e); }
   });
 };
